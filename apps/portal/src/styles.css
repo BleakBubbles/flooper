@@ -1228,7 +1228,7 @@ select {
 }
 .note-open {
   display: grid;
-  grid-template-columns: 7px minmax(0, 1fr) 18px minmax(0, 120px) 96px;
+  grid-template-columns: 7px 150px minmax(0, 1fr) minmax(0, 120px) 96px;
   align-items: center;
   gap: 16px;
   width: 100%;
@@ -1266,52 +1266,11 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The site as its icon alone, with its name in a tooltip (see NoteRow). */
-.note-site-icon {
-  position: relative;
+.note-site-label {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-@media (min-width: 641px) {
-  .note-site {
-    overflow: visible;
-  }
-  /* Kept for screen readers. */
-  .note-site-icon .note-site-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .note-site-icon::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--fg);
-    color: var(--bg);
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, 2px);
-    transition:
-      opacity 120ms ease,
-      transform 120ms ease;
-    z-index: 5;
-  }
-  .note-site-icon:hover::after {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    transition-delay: 300ms;
-  }
 }
 /* The row's first cell: just the unread dot. */
 .note-lead {
@@ -1393,7 +1352,7 @@ select {
 @container (max-width: 820px) {
   .note-open,
   .note-row.no-site .note-open {
-    grid-template-columns: 7px minmax(0, 1fr) 18px auto;
+    grid-template-columns: 7px 150px minmax(0, 1fr) auto;
   }
   .note-row.no-site .note-open {
     grid-template-columns: 7px minmax(0, 1fr) auto;
@@ -1406,7 +1365,7 @@ select {
    page right beside it; on hover the actions take the time's place. */
 @media (min-width: 1360px) {
   .note-open {
-    grid-template-columns: 7px 20px minmax(0, 1fr) 18px minmax(0, 120px) 72px;
+    grid-template-columns: 7px 150px 20px minmax(0, 1fr) minmax(0, 120px) 72px;
   }
   .note-row.no-site .note-open {
     grid-template-columns: 7px 20px minmax(0, 1fr) minmax(0, 120px) 72px;
@@ -1420,7 +1379,7 @@ select {
   }
   @container (max-width: 820px) {
     .note-open {
-      grid-template-columns: 7px 20px minmax(0, 1fr) 18px 72px;
+      grid-template-columns: 7px 150px 20px minmax(0, 1fr) 72px;
     }
     .note-row.no-site .note-open {
       grid-template-columns: 7px 20px minmax(0, 1fr) 72px;
@@ -1452,8 +1411,7 @@ select {
 .note-row.notes-columns .note-time {
   visibility: visible;
 }
-.note-row.notes-columns .note-dot,
-.note-row.notes-columns .site-icon {
+.note-row.notes-columns .note-dot {
   visibility: hidden;
 }
 .column-button {
@@ -1483,8 +1441,8 @@ select {
 .note-row.notes-columns .column-button {
   justify-self: start;
 }
-/* The site and reaction headers are icons: exactly as wide as the icons
-   below them (18px), centered both ways, so they sit right over them. The
+/* The reaction header is an icon: exactly as wide as the icons
+   below it (18px), centered both ways, so they sit right over them. The
    sort arrow hangs off the right instead of pushing the icon aside. */
 .note-row.notes-columns .column-button.icon-only {
   position: relative;
