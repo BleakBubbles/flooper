@@ -34,7 +34,6 @@ import {
   CheckIcon,
   CollapseAllIcon,
   ExpandAllIcon,
-  GlobeIcon,
   InboxIcon,
   MailIcon,
   MailOpenIcon,
@@ -756,8 +755,9 @@ export function NotesPanel({
     <li key={note.id} data-note={note.id}>
       <NoteRow
         note={note}
-        site={inGroup ? undefined : sitesById.get(note.projectId)}
-        showSite={!site}
+        site={sitesById.get(note.projectId)}
+        // Under a page's header, the header already says the site.
+        showSite={!site && !inGroup}
         isCursor={!openId && note.id === currentId}
         isOpen={note.id === openId}
         isSelected={selected.has(note.id)}
@@ -937,7 +937,7 @@ export function NotesPanel({
         />
         {withPane && loaded.length > 0 && (
           <ColumnHeaders
-            showSite={!site}
+            showSite={!site && !grouped}
             sort={active}
             onSort={cycleSort}
             selectAll={{
@@ -1072,11 +1072,11 @@ function ColumnHeaders({
         <span className="note-lead">
           <span className="note-dot" aria-hidden="true" />
         </span>
+        {showSite && <span className="note-site">{header("site", "Site", "Site")}</span>}
         <span className="note-text">
           <span className="note-emoji">{header("reaction", <SmileIcon />, "Reaction")}</span>
           {header("note", "Note", "Note")}
         </span>
-        {showSite && <span className="note-site">{header("site", <GlobeIcon />, "Site")}</span>}
         <span className="note-page">{header("page", "Page", "Page")}</span>
         <span className="note-time">{header("time", "When", "When")}</span>
       </div>
@@ -1270,6 +1270,17 @@ function NoteRow({
           <span className="note-dot" aria-hidden="true" />
           {isNew && <span className="sr-only">Unread: </span>}
         </span>
+        {/* The site first: a note means little without it. */}
+        {showSite && (
+          <span className="note-site">
+            {site && (
+              <span className="note-site-label" title={site.name}>
+                <SiteIcon site={site} />
+                <span className="note-site-name">{site.name}</span>
+              </span>
+            )}
+          </span>
+        )}
         <span className="note-text">
           <span className="note-emoji">
             {note.reaction && (
@@ -1280,18 +1291,6 @@ function NoteRow({
           </span>
           <span>{headline(note)}</span>
         </span>
-        {/* Where: the site, then the page, together. Under a page's header the
-            site is already said, so the cell stays (for the columns) but empty. */}
-        {showSite && (
-          <span className="note-site">
-            {site && (
-              <span className="note-site-icon" data-tooltip={site.name}>
-                <SiteIcon site={site} />
-                <span className="note-site-name">{site.name}</span>
-              </span>
-            )}
-          </span>
-        )}
         <span className="note-page mono small">{note.context.path}</span>
         {/* "Wants a reply" sits with the time, out of the way of the note's text. */}
         <span className="note-time">
