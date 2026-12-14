@@ -35,6 +35,12 @@ Add `data-flooper-ignore` to anything visitors shouldn't be able to point at.
 To open it from your own button instead of the floating one, add
 `data-launcher="false"` and call `Flooper.open()`.
 
+[flooper.app/llms.txt](https://flooper.app/llms.txt) (written for AI agents too) lists exactly what
+the widget sends, a pinned version checked by an integrity hash, the Content Security Policy lines it
+needs, and how to send notes with no Flooper script at all. To pin a new version, raise the version in
+`packages/sdk/package.json`, run `pnpm --filter @flooper/sdk pin`, and list its hashes in
+`apps/portal/public/llms.txt`.
+
 ## Development
 
 Requires Node 22+ and pnpm 10 (`corepack enable`).

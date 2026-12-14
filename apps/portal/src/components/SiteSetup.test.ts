@@ -1,6 +1,6 @@
 import type { Project } from "@flooper/shared/schemas";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_WIDGET, sameWidget, snippetFor } from "./SiteSetup";
+import { agentPrompt, DEFAULT_WIDGET, sameWidget, snippetFor } from "./SiteSetup";
 
 const project = { publicKey: "pk_test" } as Project;
 const origin = window.location.origin;
@@ -8,7 +8,9 @@ const origin = window.location.origin;
 describe("snippetFor", () => {
   it("is just the key and address with the default options", () => {
     expect(snippetFor(project)).toBe(
-      `<script
+      `<!-- Flooper feedback widget. What it sends:
+     ${origin}/llms.txt -->
+<script
   src="${origin}/sdk/flooper.js"
   data-project-key="pk_test"
   data-api-url="${origin}"
@@ -40,6 +42,18 @@ describe("snippetFor", () => {
   it("keeps a title's quotes and brackets from breaking the tag", () => {
     const snippet = snippetFor(project, { ...DEFAULT_WIDGET, title: `Say "hi" <b>&</b>` });
     expect(snippet).toContain(`data-title="Say &quot;hi&quot; &lt;b&gt;&amp;&lt;/b&gt;"`);
+  });
+});
+
+describe("agentPrompt", () => {
+  it("has the docs, the key, the addresses and the snippet as set up", () => {
+    const site = { ...project, allowedOrigins: ["https://example.com"] };
+    const options = { ...DEFAULT_WIDGET, theme: "dark" } as const;
+    const prompt = agentPrompt(site, options);
+    expect(prompt).toContain(`${origin}/llms.txt`);
+    expect(prompt).toContain("Project key: pk_test");
+    expect(prompt).toContain("Allowed addresses: https://example.com");
+    expect(prompt).toContain(snippetFor(site, options));
   });
 });
 

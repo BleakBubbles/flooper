@@ -86,7 +86,8 @@ export function textSnippet(el: Element): string | undefined {
   const raw =
     el.getAttribute("aria-label") ??
     (tag(el) === "img" ? el.getAttribute("alt") : null) ??
-    el.textContent ??
+    // Text can't be told apart from an ignored part's inside it: send none.
+    (el.querySelector(`[${IGNORE_ATTR}]`) ? "" : el.textContent) ??
     "";
   const text = raw.replace(/\s+/g, " ").trim();
   if (!text) return undefined;

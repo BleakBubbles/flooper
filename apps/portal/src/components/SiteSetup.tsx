@@ -140,7 +140,9 @@ export function snippetFor(project: Project, options: WidgetOptions = DEFAULT_WI
   const title = options.title.trim();
   if (title) lines.push(`data-title="${attr(title)}"`);
   if (!options.launcher) lines.push(`data-launcher="false"`);
-  return `<script\n${[...lines, "defer"].map((l) => `  ${l}`).join("\n")}\n></script>`;
+  // For whoever reads the page's source next, often an AI agent.
+  const about = `<!-- Flooper feedback widget. What it sends:\n     ${origin}/llms.txt -->`;
+  return `${about}\n<script\n${[...lines, "defer"].map((l) => `  ${l}`).join("\n")}\n></script>`;
 }
 
 /** `onCopy` fires once the snippet is copied (or selected for copying). */
@@ -160,13 +162,67 @@ export function Snippet({
   copied?: boolean;
 }) {
   return (
-    <CodeBlock
-      code={snippetFor(project, options)}
-      what="Snippet"
-      onCopy={onCopy}
-      attention={attention}
-      copied={copied}
-    />
+    <>
+      <CodeBlock
+        code={snippetFor(project, options)}
+        what="Snippet"
+        onCopy={onCopy}
+        attention={attention}
+        copied={copied}
+      />
+      <AgentPromptButton project={project} options={options} onCopy={onCopy} />
+    </>
+  );
+}
+
+/** What to tell a coding agent, so it gets the docs instead of having to find them. */
+export function agentPrompt(project: Project, options?: WidgetOptions): string {
+  return `Add the Flooper feedback widget to this site.
+
+First read ${window.location.origin}/llms.txt: it says what the widget sends, the ways to add it and how to lock it down. Pick the way that fits this site and tell me why.
+
+Project key: ${project.publicKey}
+Allowed addresses: ${project.allowedOrigins.join(", ")}
+
+The auto-updating snippet, with my settings:
+${snippetFor(project, options)}`;
+}
+
+/** Copies agentPrompt. Counts as copying the snippet, which it includes. */
+function AgentPromptButton({
+  project,
+  options,
+  onCopy,
+}: {
+  project: Project;
+  options?: WidgetOptions;
+  onCopy?: () => void;
+}) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(agentPrompt(project, options));
+      setState("copied");
+      onCopy?.();
+      setTimeout(() => setState("idle"), 2500);
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <p className="small muted">
+      <button type="button" className="btn" onClick={copy}>
+        {state === "copied" ? "Copied" : "Copy for your AI agent"}
+      </button>
+      <span role="status">
+        {state === "failed" && ` Couldn't copy. Point it to ${window.location.origin}/llms.txt`}
+      </span>
+      <span className="sr-only" role="status">
+        {state === "copied" ? "Agent prompt copied" : ""}
+      </span>
+    </p>
   );
 }
 
