@@ -20,7 +20,7 @@ export function init(options: FlooperOptions): FlooperInstance {
     console.warn("[flooper] init() was already called.");
     return current;
   }
-  if (!options?.projectKey) throw new Error("[flooper] init() needs a projectKey");
+  if (!options?.projectKey) throw new Error("[flooper] No projectKey");
 
   // During server-side rendering (Next.js, Astro...) there's no DOM. Return an
   // inert instance so importing the SDK there doesn't crash the server.

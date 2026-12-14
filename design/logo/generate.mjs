@@ -145,13 +145,21 @@ const icon = compactForWidget(
  */
 function compactForWidget(svg) {
   const KEEP = "\u0000";
-  return svg
-    .replace(/\n/g, "")
-    .replace(/A([\d.]+) ([\d.]+)/g, (m) => m.replaceAll(".", KEEP))
-    .replace(/\d+\.\d+/g, (v) => String(Math.round(Number(v))))
-    .replaceAll(KEEP, ".")
-    .replaceAll(' fill="none"', "")
-    .replaceAll(` stroke-width="${LOGO.segmentWidth}"`, "");
+  // Neighbouring paths that look alike become one (their subpaths draw the same).
+  const joined = (s) => {
+    const next = s.replace(/(<path ([^>]*?)d="[^"]*)"\/><path \2d="/g, "$1");
+    return next === s ? s : joined(next);
+  };
+  return joined(
+    svg
+      .replaceAll(' stroke-linecap="round"', "")
+      .replace(/\n/g, "")
+      .replace(/A([\d.]+) ([\d.]+)/g, (m) => m.replaceAll(".", KEEP))
+      .replace(/\d+\.\d+/g, (v) => String(Math.round(Number(v))))
+      .replaceAll(KEEP, ".")
+      .replaceAll(' fill="none"', "")
+      .replaceAll(` stroke-width="${LOGO.segmentWidth}"`, ""),
+  );
 }
 
 // iOS (and GitHub's OAuth app page) round the corners themselves and dislike

@@ -521,7 +521,7 @@ function template(position: WidgetOptions["position"]): string {
     <button class="target-clear x" aria-label="Close">${ICONS.close}</button>
   </div>
   <button type="button" class="launcher" aria-label="Leave feedback" aria-expanded="false"
-    aria-controls="flooper-panel">${LOGO_SVG}<span class="hint">Feedback</span></button>
+    aria-controls="flooper-panel">${LOGO_SVG}${ICONS.close}<span class="hint">Feedback</span></button>
 </div>
 <div class="highlight" hidden><span class="highlight-label"></span></div>
 <div class="notice" role="status" hidden></div>

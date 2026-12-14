@@ -14,7 +14,7 @@ export default defineConfig({
     __SDK_VERSION__: JSON.stringify(pkg.version),
     __DEFAULT_API_URL__: JSON.stringify(process.env.FLOOPER_API_URL ?? "http://localhost:8787"),
   },
-  plugins: [compactIcons(), shortCssVariables()],
+  plugins: [compactIcons(), shortCssVariables(), compactTemplate()],
   // `pnpm dev` serves index.html: a fake personal site for trying the widget.
   server: { port: 5174, strictPort: true },
   build: {
@@ -41,6 +41,11 @@ export default defineConfig({
       // Or the public folder of the SDK's own, if it ever gets one, comes too.
       copyPublicDir: false,
     }),
+    // For whoever opens the script to see what it is, often an AI agent. Added
+    // after minifying, which drops comments.
+    rolldownOptions: {
+      output: { postBanner: "/*! https://flooper.app/llms.txt */" },
+    },
     target: "es2022",
     cssTarget: BROWSERS,
     sourcemap: true,
@@ -101,6 +106,21 @@ function compactIcons(): Plugin {
             .replace(/ ?(\/?>) ?/g, "$1"),
         ),
       );
+    },
+  };
+}
+
+/**
+ * The widget's HTML is indented to be read. A run of whitespace renders like a
+ * single newline, so ship just that: room the 10 KB budget can use.
+ */
+function compactTemplate(): Plugin {
+  return {
+    name: "compact-widget-template",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/[\\/]ui[\\/]widget\.ts$/.test(id)) return null;
+      return code.replace(/return `<style>[\s\S]*?`;/, (html) => html.replace(/\n\s+/g, "\n"));
     },
   };
 }

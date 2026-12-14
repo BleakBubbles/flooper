@@ -9,7 +9,9 @@
   // the portal and its API share an origin: no CORS, and session cookies just work.
   "assets": {
     "directory": "../portal/dist",
-    "not_found_handling": "single-page-application",
+    // A missing file is a real 404 (public/404.html). The app's own pages are
+    // listed in public/_redirects.
+    "not_found_handling": "404-page",
     // /__scheduled: so `wrangler dev --test-scheduled` can run the daily digest
     // locally (nothing answers it in production but the API's "not found").
     "run_worker_first": ["/api/*", "/__scheduled"]

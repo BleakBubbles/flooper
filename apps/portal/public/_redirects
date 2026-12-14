@@ -1,0 +1,7 @@
+# The app's pages (see src/main.tsx): each is served the app. Anything else
+# that isn't a file is a real 404.
+/about / 200
+/login / 200
+/app / 200
+/app/* / 200
+/projects/* / 200

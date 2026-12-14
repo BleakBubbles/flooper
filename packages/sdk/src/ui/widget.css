@@ -132,25 +132,48 @@ svg.lucide {
   color: var(--launcher-fg);
   box-shadow: var(--launcher-shadow);
   cursor: pointer;
-  transition: transform 160ms ease;
+  transition: transform 200ms ease-out;
 }
-.launcher:hover {
-  transform: scale(1.06);
+/* Only with a real pointer: on touch, hover sticks after a tap. */
+@media (hover: hover) {
+  .launcher:hover {
+    transform: scale(1.08);
+  }
+  .launcher:hover svg {
+    transform: none;
+  }
 }
+/* Down fast, back up a little slower. */
 .launcher:active {
-  transform: scale(0.96);
+  transform: scale(0.92);
+  transition-duration: 80ms;
 }
 /* At rest the creature sits like a C, its gap facing east (the logo's gap is
    at 295deg round the coil, so 65deg on); on hover (or focus) it turns up
-   into the logo's own pose, with a slight springy overshoot. */
+   into the logo's own pose. */
 .launcher svg {
   flex: none;
   width: 30px;
   height: 30px;
   transform: rotate(65deg);
-  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: 200ms ease-out;
 }
-.launcher:is(:hover, :focus-visible, .hello) svg {
+.launcher:is(:focus-visible, .hello) svg {
+  transform: none;
+}
+/* While the panel is open the button closes it, and shows that with an X, as
+   other sites' chat buttons do. The X sits on top of the creature. */
+.launcher .lucide {
+  margin-left: -30px;
+}
+.launcher .lucide {
+  opacity: 0;
+}
+[aria-expanded="true"] svg {
+  opacity: 0;
+}
+[aria-expanded="true"] .lucide {
+  opacity: 1;
   transform: none;
 }
 /* "Feedback", on a visitor's first look (see Widget.hello). */
@@ -183,6 +206,7 @@ svg.lucide {
 }
 .launcher .ws {
   stroke: currentColor;
+  stroke-linecap: round;
 }
 
 /* Like the portal's panels and menus: a white card with a hairline border. */
