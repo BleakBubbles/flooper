@@ -5,8 +5,12 @@ import pkg from "./package.json" with { type: "json" };
 /** The browsers the widget supports (see build.target). */
 export const BROWSERS = ["chrome90", "edge90", "firefox94", "safari15.4"];
 
+/** Set by scripts/pin.mjs, which builds the never-changing /v/<version>/flooper.js. */
+const PINNED = process.env.FLOOPER_PIN === "1";
+
 export default defineConfig({
   define: {
+    __PINNED__: JSON.stringify(PINNED),
     __SDK_VERSION__: JSON.stringify(pkg.version),
     __DEFAULT_API_URL__: JSON.stringify(process.env.FLOOPER_API_URL ?? "http://localhost:8787"),
   },
@@ -20,7 +24,7 @@ export default defineConfig({
     lib: {
       entry: "src/index.ts",
       name: "Flooper",
-      formats: ["iife", "es"],
+      formats: PINNED ? ["iife"] : ["iife", "es"],
       fileName: (format) => (format === "es" ? "flooper.mjs" : "flooper.js"),
     },
     // The browsers the widget runs in: its CSS already needs :focus-visible
@@ -31,6 +35,12 @@ export default defineConfig({
     // script targets a language level (ES2022, all of which it uses those
     // browsers have) rather than the browser list, which would also rewrite
     // every ?. to work around a Chrome 90 bug.
+    ...(PINNED && {
+      outDir: `../../apps/portal/public/v/${pkg.version}`,
+      emptyOutDir: false,
+      // Or the public folder of the SDK's own, if it ever gets one, comes too.
+      copyPublicDir: false,
+    }),
     target: "es2022",
     cssTarget: BROWSERS,
     sourcemap: true,

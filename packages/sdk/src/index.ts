@@ -17,7 +17,7 @@ let current: FlooperInstance | null = null;
 /** Add the feedback button to the page. Safe to call more than once. */
 export function init(options: FlooperOptions): FlooperInstance {
   if (current) {
-    console.warn("[flooper] init() was already called; returning the existing instance.");
+    console.warn("[flooper] init() was already called.");
     return current;
   }
   if (!options?.projectKey) throw new Error("[flooper] init() needs a projectKey");
@@ -86,7 +86,8 @@ export function init(options: FlooperOptions): FlooperInstance {
   whenDomReady(() => {
     widget.mount();
     void widget.revealFromUrl();
-    startReview(ingestUrl, apiUrl);
+    // Review mode loads a second script, which a pinned build must never do.
+    if (!__PINNED__) startReview(ingestUrl, apiUrl);
   });
 
   current = {

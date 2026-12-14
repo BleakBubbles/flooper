@@ -1,0 +1,133 @@
+# Flooper
+
+> A small feedback button for websites. Visitors react or write a note, optionally point at an element, and the note lands in the site owner's inbox at https://flooper.app. Source (MIT): https://github.com/BleakBubbles/flooper
+
+This file is for whoever is adding Flooper to a site, often an AI coding agent. It covers how to add it, what it sends, what it can reach and how to limit that.
+
+## Pick one of three ways
+
+| Way | Third-party code on your page | Gets updates | Visitors can point at elements |
+| --- | --- | --- | --- |
+| A. Pinned widget (recommended where the page holds anything private) | One file that never changes, checked by hash | No, you move to a new version yourself | Yes |
+| B. Auto-updating widget | One file that Flooper can change | Yes, within minutes | Yes |
+| C. Your own form | None | Not needed | Only if you build it |
+
+## Ask the site's owner first
+
+These need their sign-in, so an agent can't do them:
+
+1. A project key (`pk_…`): sign in at https://flooper.app with GitHub and add the site.
+2. The site's exact origin (such as `https://example.com`, or `http://localhost:3000` for development) added to that site's allowed origins. Notes from any other origin are refused.
+
+## A. Pinned widget
+
+Before `</body>`:
+
+```html
+<script
+  src="https://flooper.app/v/1.0.0/flooper.js"
+  integrity="sha384-vWlYQthToAP5IRRhqYuN/mxXxjkwbfFPle3gMAPCDX2Mt+dw+XPVZvGgSTymkGnL"
+  crossorigin="anonymous"
+  data-project-key="pk_REPLACE_ME"
+  defer
+></script>
+```
+
+The browser runs the file only if it matches the hash, so a changed file doesn't run at all. You can also download it (with its source map, `flooper.js.map`) and serve it from your own site; add `data-api-url="https://flooper.app"` then.
+
+The pinned build never loads another script. It has no review mode (Flooper's "View on site" overlay does nothing on such a site).
+
+## B. Auto-updating widget
+
+```html
+<script
+  src="https://flooper.app/sdk/flooper.js"
+  data-project-key="pk_REPLACE_ME"
+  defer
+></script>
+```
+
+Whoever controls flooper.app can change this file at any time, and it runs with full access to your page. It also loads `https://flooper.app/sdk/review.js` when the address contains `#flooper-review=…` (the owner's "View on site" link).
+
+## C. Your own form, no Flooper script
+
+POST JSON to `https://flooper.app/api/v1/ingest/pk_REPLACE_ME/feedback` from a page on an allowed origin:
+
+```js
+await fetch("https://flooper.app/api/v1/ingest/pk_REPLACE_ME/feedback", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  credentials: "omit",
+  body: JSON.stringify({
+    idempotencyKey: crypto.randomUUID(), // reuse it when retrying the same note
+    message: "The export button does nothing", // and/or reaction: "love" | "idea" | "confused" | "bug"
+    context: {
+      url: location.origin + location.pathname, // same origin as the page sending it
+      path: location.pathname,
+      viewport: { width: innerWidth, height: innerHeight },
+      sdkVersion: "own-form",
+    },
+  }),
+});
+```
+
+`202` means it arrived. Errors are JSON: `{ "error": { "code", "message" } }`. Limits: 10 notes a minute per visitor, 1000 a day per site.
+
+## Options (script tag attributes)
+
+| Attribute | Values |
+| --- | --- |
+| `data-project-key` | Required. |
+| `data-position` | `bottom-right` (default), `bottom-left` |
+| `data-theme` | `auto` (default), `light`, `dark` |
+| `data-title` | The line at the top of the panel |
+| `data-launcher` | `false` hides the floating button; call `Flooper.open()` from your own |
+
+Script functions: `Flooper.open()`, `Flooper.close()`, `Flooper.identify({ id, email, name })`, `Flooper.setMetadata({ key: value })`. What you pass to the last two is sent with every later note.
+
+## What is sent, and when
+
+| When | Request | Contents |
+| --- | --- | --- |
+| Page load | Fetches the script | What any request carries (IP address, browser, your site's origin) |
+| The panel first opens | `GET …/config` | The project key; asks whether the site offers replies |
+| A visitor presses Send | `POST …/feedback` | See below |
+| A visitor asks for a reply (only if the site offers it) | `POST …/feedback/ID/reply` | Their email address |
+
+Nothing else is sent: no analytics, no page views, no cookies.
+
+A note holds: the reaction and message; the page's address without its query or `#…`, its path and title; the referrer without its query; window and screen size, language, time zone, browser user agent, widget version; anything given to `identify` or `setMetadata`; and, if the visitor pointed at something, a CSS selector for it (which can include ids and test ids) and up to 100 characters of its `aria-label`, image `alt` or visible text.
+
+Values typed into inputs and textareas are not read. Text in `contenteditable` editors counts as page text.
+
+Flooper uses the IP address to rate limit, as a hash, and doesn't store it with notes. Notes are stored in Cloudflare D1. If the owner turns on email, notes are emailed to them through Resend.
+
+## Keeping private things out of notes
+
+- `data-flooper-ignore` on an element: it and everything in it can't be pointed at. Pointing at a container around it sends no text.
+- `aria-label="Portfolio table"` on a large element: that label is sent instead of its text.
+- Don't put secrets in page titles or paths, which are sent with every note.
+
+These limit what the widget sends. They don't limit what a script on the page could read.
+
+## Content Security Policy
+
+For the pinned widget, add these to your policy:
+
+```
+script-src https://flooper.app/v/1.0.0/flooper.js;
+style-src 'sha256-ILekNrHXIVtIXNSbrnGzVNa68GpuOSBT55C2rHW3QFg=';
+connect-src https://flooper.app/api/v1/ingest/pk_REPLACE_ME/;
+```
+
+The `connect-src` line lets the page send data to your own inbox and nowhere else on flooper.app. The `style-src` line allows the widget's one `<style>` element; without it the widget appears unstyled. Self-hosting the file, use `'self'` in `script-src`.
+
+With the auto-updating widget, use `script-src https://flooper.app` and note that its styles change between releases, so a style hash will go stale.
+
+A policy with `require-trusted-types-for 'script'` blocks the widget; use way C.
+
+## Check your work
+
+1. Load the page: a round button sits in a bottom corner.
+2. Send a test note. It should appear in the owner's inbox.
+3. If sending fails, the browser console says why. `origin_not_allowed` means the page's origin isn't on the site's list; `not_found` means the project key is wrong.

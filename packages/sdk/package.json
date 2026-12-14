@@ -1,6 +1,6 @@
 {
   "name": "@flooper/sdk",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "A tiny, chill feedback widget for your website.",
   "license": "MIT",
@@ -25,7 +25,8 @@
     "build": "vite build && vite build -c vite.review.config.ts && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "size": "node scripts/check-size.mjs"
+    "size": "node scripts/check-size.mjs && node scripts/check-pins.mjs",
+    "pin": "node scripts/pin.mjs"
   },
   "devDependencies": {
     "@flooper/shared": "workspace:*",

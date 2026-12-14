@@ -128,6 +128,9 @@ export function LandingPage() {
       <footer className="landing-footer">
         <span>Flooper. Made for small sites.</span>
         <div className="landing-footer-links">
+          <a href="/llms.txt" className="landing-footer-link">
+            For AI agents
+          </a>
           <a href={REPO_URL} className="landing-footer-link">
             GitHub
             <FooterArrow />

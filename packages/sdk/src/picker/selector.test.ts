@@ -83,6 +83,11 @@ describe("resolveTarget", () => {
 });
 
 describe("textSnippet", () => {
+  it("sends no text for an element with an ignored part inside", () => {
+    document.body.innerHTML = "<div>Total <span data-flooper-ignore>$1,234</span></div>";
+    expect(textSnippet(document.querySelector("div") as Element)).toBeUndefined();
+  });
+
   it("collapses whitespace", () => {
     expect(textSnippet(document.querySelectorAll("nav a")[1] as Element)).toBe("Projects");
   });

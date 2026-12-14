@@ -13,3 +13,9 @@
 # (Vite adds a hash), so a given name never changes and can be kept for good.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Pinned widgets (/v/1.0.0/flooper.js): never changed, so kept for good. The
+# integrity hash in the snippet needs the CORS header.
+/v/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
