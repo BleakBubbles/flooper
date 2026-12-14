@@ -4,6 +4,7 @@ import { type MouseEvent, type ReactNode, useEffect } from "react";
 import { Link } from "react-router";
 import { api, keys } from "../api";
 import { GithubButton, REPO_URL } from "../components/GithubButton";
+import { SparklesIcon } from "../components/icons";
 import { inReviewMode, openAppFromReview } from "../reviewMode";
 import { usePageTitle } from "../usePageTitle";
 import { DevtoolsShowcase } from "./DevtoolsShowcase";
@@ -129,6 +130,7 @@ export function LandingPage() {
         <span>Flooper. Made for small sites.</span>
         <div className="landing-footer-links">
           <a href="/llms.txt" className="landing-footer-link">
+            <SparklesIcon />
             For AI agents
           </a>
           <a href={REPO_URL} className="landing-footer-link">
