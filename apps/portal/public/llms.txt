@@ -16,7 +16,7 @@ This file is for whoever is adding Flooper to a site, often an AI coding agent. 
 
 These need their sign-in, so an agent can't do them:
 
-1. A project key (`pk_…`): sign in at https://flooper.app with GitHub and add the site.
+1. A project key (`pk_...`): sign in at https://flooper.app with GitHub and add the site.
 2. The site's exact origin (such as `https://example.com`, or `http://localhost:3000` for development) added to that site's allowed origins. Notes from any other origin are refused.
 
 ## A. Pinned widget
@@ -47,7 +47,7 @@ The pinned build never loads another script. It has no review mode (Flooper's "V
 ></script>
 ```
 
-Whoever controls flooper.app can change this file at any time, and it runs with full access to your page. It also loads `https://flooper.app/sdk/review.js` when the address contains `#flooper-review=…` (the owner's "View on site" link).
+Whoever controls flooper.app can change this file at any time, and it runs with full access to your page. It also loads `https://flooper.app/sdk/review.js` when the address contains `#flooper-review=...` (the owner's "View on site" link).
 
 ## C. Your own form, no Flooper script
 
@@ -90,13 +90,13 @@ Script functions: `Flooper.open()`, `Flooper.close()`, `Flooper.identify({ id, e
 | When | Request | Contents |
 | --- | --- | --- |
 | Page load | Fetches the script | What any request carries (IP address, browser, your site's origin) |
-| The panel first opens | `GET …/config` | The project key; asks whether the site offers replies |
-| A visitor presses Send | `POST …/feedback` | See below |
-| A visitor asks for a reply (only if the site offers it) | `POST …/feedback/ID/reply` | Their email address |
+| The panel first opens | `GET .../config` | The project key; asks whether the site offers replies |
+| A visitor presses Send | `POST .../feedback` | See below |
+| A visitor asks for a reply (only if the site offers it) | `POST .../feedback/ID/reply` | Their email address |
 
 Nothing else is sent: no analytics, no page views, no cookies.
 
-A note holds: the reaction and message; the page's address without its query or `#…`, its path and title; the referrer without its query; window and screen size, language, time zone, browser user agent, widget version; anything given to `identify` or `setMetadata`; and, if the visitor pointed at something, a CSS selector for it (which can include ids and test ids) and up to 100 characters of its `aria-label`, image `alt` or visible text.
+A note holds: the reaction and message; the page's address without its query or `#...`, its path and title; the referrer without its query; window and screen size, language, time zone, browser user agent, widget version; anything given to `identify` or `setMetadata`; and, if the visitor pointed at something, a CSS selector for it (which can include ids and test ids) and up to 100 characters of its `aria-label`, image `alt` or visible text.
 
 Values typed into inputs and textareas are not read. Text in `contenteditable` editors counts as page text.
 

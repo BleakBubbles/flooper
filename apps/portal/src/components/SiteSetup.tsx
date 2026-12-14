@@ -10,6 +10,7 @@ import {
   MonitorIcon,
   MoonIcon,
   ReopenIcon,
+  SparklesIcon,
   SunIcon,
 } from "./icons";
 
@@ -214,6 +215,7 @@ function AgentPromptButton({
   return (
     <p className="small muted">
       <button type="button" className="btn" onClick={copy}>
+        <SparklesIcon />
         {state === "copied" ? "Copied" : "Copy for your AI agent"}
       </button>
       <span role="status">
