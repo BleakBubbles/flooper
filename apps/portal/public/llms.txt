@@ -24,9 +24,10 @@ These need their sign-in, so an agent can't do them:
 Before `</body>`:
 
 ```html
+<!-- Flooper feedback widget. What it sends: https://flooper.app/llms.txt -->
 <script
-  src="https://flooper.app/v/1.0.0/flooper.js"
-  integrity="sha384-vWlYQthToAP5IRRhqYuN/mxXxjkwbfFPle3gMAPCDX2Mt+dw+XPVZvGgSTymkGnL"
+  src="https://flooper.app/v/1.0.1/flooper.js"
+  integrity="sha384-PJ/INLTMmUZWa/FctwP4PbMBIcs8vXJFG8c5Wf2KUUu+wSKNXO7JVWg5ihIY/Ri8"
   crossorigin="anonymous"
   data-project-key="pk_REPLACE_ME"
   defer
@@ -35,11 +36,14 @@ Before `</body>`:
 
 The browser runs the file only if it matches the hash, so a changed file doesn't run at all. You can also download it (with its source map, `flooper.js.map`) and serve it from your own site; add `data-api-url="https://flooper.app"` then.
 
+Older pinned versions stay where they are: `/v/1.0.0/flooper.js` is `sha384-vWlYQthToAP5IRRhqYuN/mxXxjkwbfFPle3gMAPCDX2Mt+dw+XPVZvGgSTymkGnL`.
+
 The pinned build never loads another script. It has no review mode (Flooper's "View on site" overlay does nothing on such a site).
 
 ## B. Auto-updating widget
 
 ```html
+<!-- Flooper feedback widget. What it sends: https://flooper.app/llms.txt -->
 <script
   src="https://flooper.app/sdk/flooper.js"
   data-project-key="pk_REPLACE_ME"
@@ -115,12 +119,12 @@ These limit what the widget sends. They don't limit what a script on the page co
 For the pinned widget, add these to your policy:
 
 ```
-script-src https://flooper.app/v/1.0.0/flooper.js;
-style-src 'sha256-ILekNrHXIVtIXNSbrnGzVNa68GpuOSBT55C2rHW3QFg=';
+script-src https://flooper.app/v/1.0.1/flooper.js;
+style-src 'sha256-S9JFKAk7T8v9yafFQjqQGpiaYaux2Bs/iPvpaSk0c+A=';
 connect-src https://flooper.app/api/v1/ingest/pk_REPLACE_ME/;
 ```
 
-The `connect-src` line lets the page send data to your own inbox and nowhere else on flooper.app. The `style-src` line allows the widget's one `<style>` element; without it the widget appears unstyled. Self-hosting the file, use `'self'` in `script-src`.
+The style hash is for 1.0.1 and changes with each version. The `connect-src` line lets the page send data to your own inbox and nowhere else on flooper.app. The `style-src` line allows the widget's one `<style>` element; without it the widget appears unstyled. Self-hosting the file, use `'self'` in `script-src`.
 
 With the auto-updating widget, use `script-src https://flooper.app` and note that its styles change between releases, so a style hash will go stale.
 

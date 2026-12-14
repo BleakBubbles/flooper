@@ -22,6 +22,8 @@ import "./styles.css";
 
 const queryClient = createQueryClient();
 
+// A new path here also goes in public/_redirects, or it 404s once deployed
+// (the dev server serves the app at any address).
 const router = createBrowserRouter([
   // flooper.app/ is the app once you're signed in, and the landing page before.
   {
